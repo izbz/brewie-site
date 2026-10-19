@@ -1,0 +1,67 @@
+# Builds the site as static files and publishes it to GitHub Pages.
+# This file sits in website/ in the private Brewie repo, where GitHub ignores it. It runs in
+# the public repo that website/ is published to (see publish.sh), where website/ is the root.
+#
+# One-time setup in the public repo: Settings → Pages → Source: "GitHub Actions".
+# Optional repository variables (Settings → Secrets and variables → Actions → Variables):
+#   FORM_ENDPOINT  where the early-access form posts, e.g. https://formspree.io/f/abcd1234
+#   CONTACT_EMAIL  shown on the site and used when there's no FORM_ENDPOINT
+#   SITE_URL       only if the Pages address isn't the one to use in the sitemap and link previews
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Read the Pages address
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - run: pip install -r requirements.txt
+
+      - run: python -m unittest tests
+
+      - name: Build static site
+        env:
+          # "/<repo>" on <user>.github.io, empty on a custom domain
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.origin }}
+          FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+        run: python freeze.py --out dist
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

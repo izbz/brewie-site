@@ -1,7 +1,8 @@
 """Brewie marketing site: the product pages and the early-access form.
 
-Run it with:  flask --app app run --port 5050 --debug
+Run it with:  flask --app app run --port 5050 --debug   (Flask finds create_app)
 Export leads: flask --app app export-leads --out leads.csv
+Static build: python freeze.py   (for GitHub Pages; see README)
 """
 
 import csv
@@ -63,6 +64,18 @@ CURRENT_TOOLS = [
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 SOURCE_RE = re.compile(r"[^a-z0-9-]")
 
+# Shared with the static site's browser-side validation, so both say the same thing.
+ERRORS = {
+    "name": "Tell us what to call you.",
+    "email_missing": "We need an email to reach you.",
+    "email_invalid": "That doesn't look like an email address.",
+    "brewery": "What's the brewery called? A working name is fine.",
+}
+
+# Bots fill in every field, including this one hidden from people. Formspree
+# recognises the same name, so it also works on the static site.
+HONEYPOT = "_gotcha"
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS leads (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -90,8 +103,11 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
         LEADS_DB=os.environ.get("LEADS_DB", str(Path(app.instance_path) / "leads.sqlite3")),
-        CONTACT_EMAIL=os.environ.get("CONTACT_EMAIL", "hello@brewie.app"),
-        SITE_URL=os.environ.get("SITE_URL", "https://brewie.app").rstrip("/"),
+        CONTACT_EMAIL=os.environ.get("CONTACT_EMAIL") or "hello@brewie.app",
+        SITE_URL=(os.environ.get("SITE_URL") or "https://brewie.app").rstrip("/"),
+        # Set by freeze.py. The static site posts the form to FORM_ENDPOINT instead of to Flask.
+        STATIC_BUILD=False,
+        FORM_ENDPOINT=os.environ.get("FORM_ENDPOINT", ""),
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
     )
@@ -160,6 +176,10 @@ def register_template_helpers(app):
             "contact_email": app.config["CONTACT_EMAIL"],
             "site_url": app.config["SITE_URL"],
             "year": datetime.now().year,
+            "static_build": app.config["STATIC_BUILD"],
+            "form_endpoint": app.config["FORM_ENDPOINT"],
+            "error_messages": ERRORS,
+            "honeypot": HONEYPOT,
         }
 
 
@@ -186,13 +206,13 @@ def validate_lead(form):
     }
     errors = {}
     if not values["name"]:
-        errors["name"] = "Tell us what to call you."
+        errors["name"] = ERRORS["name"]
     if not values["email"]:
-        errors["email"] = "We need an email to reach you."
+        errors["email"] = ERRORS["email_missing"]
     elif not EMAIL_RE.match(values["email"]):
-        errors["email"] = "That doesn't look like an email address."
+        errors["email"] = ERRORS["email_invalid"]
     if not values["brewery"]:
-        errors["brewery"] = "What's the brewery called? A working name is fine."
+        errors["brewery"] = ERRORS["brewery"]
     return values, errors
 
 
@@ -201,11 +221,11 @@ def register_routes(app):
     def index():
         return render_template("index.html")
 
-    @app.get("/features")
+    @app.get("/features/")
     def features():
         return render_template("features.html")
 
-    @app.route("/early-access", methods=["GET", "POST"])
+    @app.route("/early-access/", methods=["GET", "POST"])
     def early_access():
         options = dict(roles=ROLES, fermenters=FERMENTERS, packaging=PACKAGING, current_tools=CURRENT_TOOLS)
         if request.method == "GET":
@@ -216,8 +236,7 @@ def register_routes(app):
         if not sent or not secrets.compare_digest(sent, session.get("_csrf", "")):
             abort(400, "Your session expired. Reload the page and try again.")
 
-        # Bots fill in every field, including this one hidden from people.
-        if request.form.get("company_website"):
+        if request.form.get(HONEYPOT):
             app.logger.info("Dropped an early-access submission that filled the honeypot")
             return redirect(url_for("thanks"))
 
@@ -235,13 +254,14 @@ def register_routes(app):
         session["lead_name"] = values["name"].split(" ")[0]
         return redirect(url_for("thanks"))
 
-    @app.get("/early-access/thanks")
+    @app.get("/early-access/thanks/")
     def thanks():
         return render_template("thanks.html", first_name=session.pop("lead_name", None))
 
     @app.get("/robots.txt")
     def robots():
-        body = f"User-agent: *\nDisallow: /early-access/thanks\nSitemap: {app.config['SITE_URL']}/sitemap.xml\n"
+        site = app.config["SITE_URL"]
+        body = f"User-agent: *\nDisallow: {url_for('thanks')}\nSitemap: {site}{url_for('sitemap')}\n"
         return Response(body, mimetype="text/plain")
 
     @app.get("/sitemap.xml")
@@ -284,5 +304,3 @@ def register_cli(app):
         if out:
             click.echo(f"Wrote {len(rows)} lead(s) to {out}", err=True)
 
-
-app = create_app()

@@ -35,19 +35,27 @@
     </div>
 
     <div class="card form-card">
-      {% if errors %}
-      <div class="form-alert" role="alert">
+      <div class="form-alert" role="alert" data-form-alert {% if not errors %}hidden{% endif %}>
         {{ icon('circle-alert', 'icon icon-sm') }}
-        <span>Please check the {{ 'field' if errors|length == 1 else 'fields' }} marked below.</span>
+        <span data-form-alert-text>{% if errors %}Please check the {{ 'field' if errors|length == 1 else 'fields' }} marked below.{% endif %}</span>
       </div>
-      {% endif %}
 
+      {% if static_build %}
+      {#- No server here: site.js validates and posts to the form service, then opens the thanks page.
+          Without JavaScript the browser posts straight to the service (or opens an email). #}
+      <form method="post" action="{{ form_endpoint or 'mailto:' ~ contact_email }}" {% if not form_endpoint %}enctype="text/plain"{% endif %}
+            data-lead-form data-endpoint="{{ form_endpoint }}" data-thanks-url="{{ url_for('thanks') }}"
+            data-contact="{{ contact_email }}" data-errors='{{ error_messages|tojson }}'>
+        <input type="hidden" name="_subject" value="Brewie early-access request">
+        <template data-error-icon>{{ icon('circle-alert', 'icon icon-xs') }}</template>
+      {% else %}
       <form method="post" action="{{ url_for('early_access') }}" novalidate data-lead-form>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% endif %}
         <input type="hidden" name="source" value="{{ values.source or '' }}">
         <div class="hp" aria-hidden="true">
-          <label for="company_website">Leave this empty</label>
-          <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off">
+          <label for="hp-field">Leave this empty</label>
+          <input type="text" id="hp-field" name="{{ honeypot }}" tabindex="-1" autocomplete="off">
         </div>
 
         <div class="field-row">

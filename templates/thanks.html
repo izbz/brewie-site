@@ -7,7 +7,7 @@
 <section class="section">
   <div class="container narrow center thanks">
     <span class="thanks-mark">{{ icon('check') }}</span>
-    <h1 class="page-title">Thanks{% if first_name %}, {{ first_name }}{% endif %}. You're on the list.</h1>
+    <h1 class="page-title">Thanks<span data-first-name>{% if first_name %}, {{ first_name }}{% endif %}</span>. You're on the list.</h1>
     <p class="hero-lede">We'll be in touch soon to talk about your brewery and get you set up.</p>
     <p class="muted">Questions in the meantime? Email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
     <div class="hero-actions">

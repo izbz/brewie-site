@@ -72,6 +72,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+[hidden] { display: none !important; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--brand-700); text-underline-offset: 3px; }
 a:hover { color: var(--brand-800); }
@@ -572,6 +573,8 @@ kbd {
   border: 1px solid #fecaca; border-radius: var(--radius-sm);
   background: var(--red-bg); color: #991b1b; font-size: 15px; font-weight: 500;
 }
+
+.form-alert.is-info { border-color: var(--brand-200); background: var(--brand-50); color: var(--brand-800); }
 
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
