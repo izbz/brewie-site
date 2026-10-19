@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Thanks, you're on the list{% endblock %}
+{% block body_class %}page-form{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container narrow center thanks">
+    <span class="thanks-mark">{{ icon('check') }}</span>
+    <h1 class="page-title">Thanks{% if first_name %}, {{ first_name }}{% endif %}. You're on the list.</h1>
+    <p class="hero-lede">We'll be in touch soon to talk about your brewery and get you set up.</p>
+    <p class="muted">Questions in the meantime? Email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+    <div class="hero-actions">
+      <a class="btn btn-secondary btn-lg" href="{{ url_for('features') }}">Explore the features</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('index') }}">Back to home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

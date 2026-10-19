@@ -1,0 +1,40 @@
+{# A product screenshot in a browser window (or a plain panel for dialogs). #}
+{% macro screenshot(file, alt, width, height, url=None, eager=False, frame='browser') -%}
+<figure class="shot shot-{{ frame }}">
+  {% if frame == 'browser' %}
+  <div class="shot-bar" aria-hidden="true">
+    <span class="dots"><i></i><i></i><i></i></span>
+    {% if url %}<span class="shot-url">{{ icon('lock', 'icon icon-xs') }} {{ url }}</span>{% endif %}
+  </div>
+  {% endif %}
+  <img src="{{ url_for('static', filename='img/' ~ file) }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}"
+       {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+</figure>
+{%- endmacro %}
+
+{# One alternating row of the product tour. The body comes from {% call %}. #}
+{% macro feature_row(eyebrow, icon_name, title, file, alt, width, height, reverse=False, frame='browser') -%}
+<article class="feature-row{% if reverse %} is-reverse{% endif %}">
+  <div class="feature-copy">
+    <p class="eyebrow">{{ icon(icon_name, 'icon icon-sm') }} {{ eyebrow }}</p>
+    <h2 class="feature-title">{{ title }}</h2>
+    {{ caller() }}
+  </div>
+  <div class="feature-media">
+    {{ screenshot(file, alt, width, height, frame=frame) }}
+  </div>
+</article>
+{%- endmacro %}
+
+{# The closing call to action used at the bottom of most pages. #}
+{% macro cta_band(source) -%}
+<section class="cta-band" aria-labelledby="cta-{{ source }}-title">
+  <div class="container cta-inner">
+    <div>
+      <h2 id="cta-{{ source }}-title">Get your brewery out of the spreadsheet.</h2>
+      <p>Request early access and we'll be in touch to get you set up.</p>
+    </div>
+    <a class="btn btn-light btn-lg" href="{{ url_for('early_access', **{'from': source}) }}">Request early access {{ icon('arrow-right', 'icon icon-sm') }}</a>
+  </div>
+</section>
+{%- endmacro %}

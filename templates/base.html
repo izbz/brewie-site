@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Brewie: brewery management software{% endblock %}</title>
+  <meta name="description" content="{% block description %}Brewie runs your brewery in one place: tank schedule, recipes, stock, packaging runs, orders, invoices, kegs out and duty figures.{% endblock %}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ site_url }}{{ url_for('static', filename='img/dashboard.png') }}">
+  <meta name="theme-color" content="#1c1917">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="Brewie home">
+        <span class="brand-mark">{{ icon('beer', 'icon', 20) }}</span>
+        <span class="brand-name">Brewie</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+        <span class="nav-toggle-open">{{ icon('menu') }}</span>
+        <span class="nav-toggle-close">{{ icon('x') }}</span>
+        <span class="sr-only">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        {% set here = request.endpoint %}
+        <a href="{{ url_for('features') }}" {% if here == 'features' %}aria-current="page"{% endif %}>Features</a>
+        <a href="{{ url_for('index') }}#how-it-works">How it works</a>
+        <a href="{{ url_for('index') }}#faq">FAQ</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('early_access', **{'from': 'nav'}) }}">Request early access</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="{{ url_for('index') }}">
+          <span class="brand-mark">{{ icon('beer', 'icon', 20) }}</span>
+          <span class="brand-name">Brewie</span>
+        </a>
+        <p>Brewery management for small and independent breweries. Tanks, recipes, stock, packaging, orders and duty, in one place.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <div>
+          <h2>Product</h2>
+          <a href="{{ url_for('features') }}">Features</a>
+          <a href="{{ url_for('index') }}#how-it-works">How it works</a>
+          <a href="{{ url_for('index') }}#faq">FAQ</a>
+        </div>
+        <div>
+          <h2>Get started</h2>
+          <a href="{{ url_for('early_access', **{'from': 'footer'}) }}">Request early access</a>
+          <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+        </div>
+      </nav>
+    </div>
+    <div class="container footer-base">
+      <p>© {{ year }} Brewie</p>
+    </div>
+  </footer>
+</body>
+</html>

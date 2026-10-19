@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% from "_macros.html" import screenshot, feature_row, cta_band with context %}
+
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">Brewery management software</p>
+    <h1 class="hero-title">From brew day to paid invoice, <em>in one place.</em></h1>
+    <p class="hero-lede">Brewie keeps your tanks, recipes, stock, packaging runs, orders and duty figures together, so the numbers add up and nothing gets missed.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('early_access', **{'from': 'hero'}) }}">Request early access {{ icon('arrow-right', 'icon icon-sm') }}</a>
+      <a class="btn btn-secondary btn-lg" href="#how-it-works">See how it works</a>
+    </div>
+    <p class="hero-note">Built for small and independent breweries.</p>
+  </div>
+
+  <div class="container hero-visual">
+    {{ screenshot('dashboard.png', 'The Brewie dashboard: revenue, receivables, open orders, kegs out, tank use and a Needs attention list', 1920, 1230, url='copperhill.brewie.app', eager=true) }}
+    <div class="float-card float-card-a" aria-hidden="true">
+      <span class="float-icon tone-red">{{ icon('circle-alert', 'icon icon-sm') }}</span>
+      <span><strong>Short of can ends for Monday's run</strong><small>Needs 3,600, only 1,960 left after earlier runs</small></span>
+    </div>
+    <div class="float-card float-card-b" aria-hidden="true">
+      <span class="float-icon tone-blue">{{ icon('sparkles', 'icon icon-sm') }}</span>
+      <span><strong>FV2 needs cleaning</strong><small>Marked for CIP after packaging</small></span>
+    </div>
+  </div>
+</section>
+
+<section class="section section-replace" aria-labelledby="replace-title">
+  <div class="container">
+    <h2 class="section-title center" id="replace-title">Retire the whiteboard, the stock spreadsheet and the invoice template.</h2>
+    <ul class="replace-grid">
+      <li>
+        <span class="replace-old">The tank whiteboard</span>
+        <span class="replace-icon">{{ icon('calendar-range') }}</span>
+        <p>A live schedule of every tank, weeks ahead, that flags double-bookings as you plan.</p>
+      </li>
+      <li>
+        <span class="replace-old">The stock spreadsheet</span>
+        <span class="replace-icon">{{ icon('boxes') }}</span>
+        <p>A stock ledger that updates itself on brew day, at packaging and when orders go out.</p>
+      </li>
+      <li>
+        <span class="replace-old">The invoice template</span>
+        <span class="replace-icon">{{ icon('receipt') }}</span>
+        <p>Invoices and delivery notes printed straight from the order, with your brewery's details.</p>
+      </li>
+      <li>
+        <span class="replace-old">The duty calculator</span>
+        <span class="replace-icon">{{ icon('scale') }}</span>
+        <p>Litres, litres of pure alcohol and US barrels removed, by month and by beer.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-tour" id="features" aria-label="Product tour">
+  <div class="container tour">
+    {% call feature_row('Schedule & tanks', 'calendar-range', 'See every tank, weeks ahead.',
+                        'schedule.png', 'The schedule: fermenters and brite tanks on a timeline, with planned brews dashed and packaging runs on lanes below', 1920, 1230) %}
+      <p>A timeline of every fermenter and brite over 4, 8 or 12 weeks. Planned brews are dashed bars you can drag to another day or tank, and packaging runs sit on lanes underneath, so you can see when each tank empties.</p>
+      <ul class="checks">
+        <li>Double-bookings get a red outline the moment they happen</li>
+        <li>Batches still in the tank past their expected finish are striped</li>
+        <li>Tanks waiting for cleaning can't take a new batch</li>
+      </ul>
+    {% endcall %}
+
+    {% call feature_row('Packaging & canning', 'factory', 'Book canning runs that will actually go ahead.',
+                        'packaging-run-detail.png', 'A booked canning run flagged: short of can ends, needs 3,600, only 1,960 available after earlier runs', 1152, 624, reverse=true, frame='panel') %}
+      <p>Book a batch onto your canning line, bottler or keg filler. Brewie works out how long the run takes from the line's speed, then checks it before the day:</p>
+      <ul class="checks">
+        <li>Is the beer ready, and is there enough left in the batch?</li>
+        <li>Is the line free, and not over-booked that day?</li>
+        <li>Are there enough cans, ends and trays, after the runs booked before it?</li>
+      </ul>
+      <p class="muted">Recording the run adds the cases to stock, takes out the materials used, shows spoilage and logs dissolved O₂, CO₂ and seam checks.</p>
+    {% endcall %}
+
+    {% call feature_row('Recipes', 'book-open', 'Paste in the recipe you already have.',
+                        'recipe-paste.png', 'Pasting an ingredient list into a recipe: each line is matched to an ingredient and grams are converted to kilograms', 1536, 1347, frame='panel') %}
+      <p>Copy a bill from a spreadsheet, BeerSmith, Brewfather or your notes. Brewie matches each line to your ingredients, converts the units and shows a preview before anything is added.</p>
+      <ul class="checks">
+        <li>Cost per batch and per litre, kept up to date</li>
+        <li>ABV worked out from OG and FG, and gravity typed as “52”</li>
+        <li>Change the batch size and scale every amount at once</li>
+      </ul>
+    {% endcall %}
+
+    {% call feature_row('Ingredients & products', 'boxes', 'Stock that always matches its history.',
+                        'ingredients.png', 'The ingredients list with stock on hand, level bars, reorder flags, cost and value', 1920, 1230, reverse=true) %}
+      <p>Stock levels can't be typed over. Every change is logged with its reason, the batch or order behind it, who made it and when, so the count on screen is the count in the cold store.</p>
+      <ul class="checks">
+        <li>Brew day deducts the recipe, scaled to the batch</li>
+        <li>Receive a whole delivery or do a stock take on one screen</li>
+        <li>Reorder alerts for malt, hops, yeast and packaging</li>
+      </ul>
+    {% endcall %}
+
+    {% call feature_row('Orders, invoices & kegs', 'shopping-cart', 'Orders, invoices and kegs out, without the chasing.',
+                        'order-detail.png', 'An order for a bottle shop with kegs and a cask, its progress from draft to paid, and the kegs the customer currently has out', 1920, 1230) %}
+      <p>Orders move from draft to confirmed, dispatched, delivered and paid. Confirming allocates the stock so it can't be sold twice, and delivering raises the invoice with a due date from the customer's payment terms.</p>
+      <ul class="checks">
+        <li>Print an invoice, or a delivery note with a signature line</li>
+        <li>Kegs out tracked per customer, with collections recorded</li>
+        <li>Awaiting payment and Overdue tabs show what you're owed</li>
+      </ul>
+    {% endcall %}
+
+    {% call feature_row('Reports & duty', 'chart-column', 'Your duty figures, ready when the return is due.',
+                        'reports.png', 'Reports: revenue, litres brewed and removed, pure alcohol, and charts of revenue by month and brewed versus sold', 1920, 1230, reverse=true) %}
+      <p>Beer counts as removed when an order is dispatched. Brewie totals litres, litres of pure alcohol and US barrels for each month and each beer, next to revenue, brewed vs sold, and your top products and customers.</p>
+      <ul class="checks">
+        <li>3 months, 12 months, year to date or any range you choose</li>
+        <li>Every table exports to CSV for your accountant</li>
+      </ul>
+      <p class="muted">Brewie gives you the figures for the return; you still file it yourself.</p>
+    {% endcall %}
+
+    <p class="tour-more"><a class="link-arrow" href="{{ url_for('features') }}">See everything Brewie does {{ icon('arrow-right', 'icon icon-sm') }}</a></p>
+  </div>
+</section>
+
+<section class="section section-dark" id="how-it-works" aria-labelledby="how-title">
+  <div class="container">
+    <p class="eyebrow eyebrow-light">How it works</p>
+    <h2 class="section-title" id="how-title">Follows the beer from grain to paid invoice.</h2>
+    <p class="section-lede">Every batch and every order moves through the same clear stages. Each step does the bookkeeping for you.</p>
+
+    <h3 class="track-title">{{ icon('flask-conical', 'icon icon-sm') }} A batch</h3>
+    <ol class="track">
+      <li><strong>Planned</strong><span>Book a date and a tank. Brewie shows which tanks are free, and until when.</span></li>
+      <li><strong>Brewing</strong><span>Ingredients come out of stock, scaled to the batch volume.</span></li>
+      <li><strong>Fermenting</strong><span>Log gravity, temperature and pH. ABV and attenuation update as you go.</span></li>
+      <li><strong>Conditioning</strong><span>Stay in the tank, or transfer to a brite.</span></li>
+      <li><strong>Packaging</strong><span>Book a run on your line, or record packaging by hand.</span></li>
+      <li><strong>Completed</strong><span>Products go into stock and the tank is marked for cleaning.</span></li>
+    </ol>
+
+    <h3 class="track-title">{{ icon('shopping-cart', 'icon icon-sm') }} An order</h3>
+    <ol class="track track-short">
+      <li><strong>Draft</strong><span>Search the customer, then the products. Prices fill in.</span></li>
+      <li><strong>Confirmed</strong><span>Stock is allocated, so it can't be sold twice.</span></li>
+      <li><strong>Dispatched</strong><span>The duty point. Kegs count as out at the customer.</span></li>
+      <li><strong>Delivered</strong><span>The invoice is raised with its due date.</span></li>
+      <li><strong>Paid</strong><span>Off the overdue list, onto the revenue chart.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="trust-title">
+  <div class="container">
+    <p class="eyebrow center">Built to keep the numbers right</p>
+    <h2 class="section-title center" id="trust-title">If it happened in the brewery, it's in the record.</h2>
+    <ul class="card-grid">
+      <li class="card">
+        <span class="card-icon">{{ icon('list-checks') }}</span>
+        <h3>Stock is a ledger</h3>
+        <p>Deliveries, brews, packaging, sales, counts and waste are each recorded with the person, the date and the batch or order behind them.</p>
+      </li>
+      <li class="card">
+        <span class="card-icon">{{ icon('lock') }}</span>
+        <h3>Orders hold stock</h3>
+        <p>Confirming an order takes the stock out so it can't be sold twice. Cancelling puts it back, kegs included.</p>
+      </li>
+      <li class="card">
+        <span class="card-icon">{{ icon('container') }}</span>
+        <h3>Tanks can't be double-filled</h3>
+        <p>A tank holding a batch, or waiting to be cleaned, can't take another. A tank too small for the batch can't be chosen.</p>
+      </li>
+      <li class="card">
+        <span class="card-icon">{{ icon('undo-2') }}</span>
+        <h3>Kegs are tracked per customer</h3>
+        <p>Returnable formats go out on dispatch and come back when you record a collection, so you always know who has your kegs.</p>
+      </li>
+      <li class="card">
+        <span class="card-icon">{{ icon('shield-check') }}</span>
+        <h3>History is kept</h3>
+        <p>A recipe that's been brewed, a product that's been ordered or a run that's been recorded can't be deleted. Archive it instead.</p>
+      </li>
+      <li class="card">
+        <span class="card-icon">{{ icon('users') }}</span>
+        <h3>A role for everyone</h3>
+        <p>Admins manage brewery settings and the team. Staff can do everything else, from brew day to dispatch.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-tint" aria-labelledby="keys-title">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">{{ icon('keyboard', 'icon icon-sm') }} Fast data entry</p>
+      <h2 class="section-title" id="keys-title">Quick for the people who use it all day.</h2>
+      <p class="section-lede">Everything in Brewie works without a mouse. Forms save with <kbd>Enter</kbd>, pickers search as you type, and nothing you've typed is thrown away without asking.</p>
+      <dl class="shortcut-list">
+        <div><dt><kbd>⌘</kbd> <kbd>K</kbd></dt><dd>Jump to any batch, order, customer, product or recipe</dd></div>
+        <div><dt><kbd>G</kbd> <kbd>S</kbd></dt><dd>Go to a page: <kbd>G</kbd> then a letter, like S for Schedule</dd></div>
+        <div><dt><kbd>N</kbd></dt><dd>Start something new on the page you're on</dd></div>
+        <div><dt><kbd>/</kbd></dt><dd>Search the list in front of you</dd></div>
+      </dl>
+    </div>
+    <figure class="keys-demo">
+      <div class="keys-demo-head"><span></span><span></span><span></span><b>New recipe</b></div>
+      <pre><code>Keyboard Pale <i>⇥</i> American Pale Ale <i>⇥ ⇥ ⇥</i> 52 <i>⇥</i> 10
+<i>⇥</i> maris <i>↵</i> 180 <i>↵</i> crystal <i>↵</i> 12 <i>↵</i>
+citra <i>↵</i> 2 <i>↵</i> us-05 <i>↵</i> 2
+<i>⌘↵</i></code></pre>
+      <figcaption>A whole recipe, typed without touching the mouse. <kbd>52</kbd> becomes 1.052 and ABV works itself out.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="setup-title">
+  <div class="container">
+    <p class="eyebrow center">Getting set up</p>
+    <h2 class="section-title center" id="setup-title">Your first batch in stock in about 20 minutes.</h2>
+    <p class="section-lede center">Set up once. After that, every batch follows the same path from plan to packaged.</p>
+    <ol class="steps">
+      <li><h3>Create your account</h3><p>The first account is the owner and manages settings and the team.</p></li>
+      <li><h3>Add your brewery details</h3><p>Name, address, currency and payment terms, ready for your invoices.</p></li>
+      <li><h3>Add your tanks</h3><p>Fermenters, brites and kettles with their capacities in litres.</p></li>
+      <li><h3>Add your ingredients</h3><p><kbd>Shift</kbd> <kbd>Enter</kbd> saves and starts the next, so a whole delivery goes in quickly.</p></li>
+      <li><h3>Write or paste your recipes</h3><p>Paste a bill from wherever it lives today and check the preview.</p></li>
+      <li><h3>Set up what you sell</h3><p>One beer in several formats at once, with names and SKUs filled in.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-faq" id="faq" aria-labelledby="faq-title">
+  <div class="container narrow">
+    <h2 class="section-title center" id="faq-title">Questions brewers ask</h2>
+    <div class="faq">
+      <details>
+        <summary>Who is Brewie for?</summary>
+        <p>Small and independent breweries that brew into fermenters and brites, package into kegs, casks, cans or bottles, and sell to pubs, restaurants, shops, distributors, direct and through the taproom.</p>
+      </details>
+      <details>
+        <summary>Can I bring my existing recipes and stock?</summary>
+        <p>Yes. Paste recipes in from a spreadsheet, BeerSmith, Brewfather or your notes, and enter opening stock as you add ingredients and products. If something in a recipe doesn't exist yet, you can create it without leaving the recipe.</p>
+      </details>
+      <details>
+        <summary>Do I need a canning line?</summary>
+        <p>No. If you keg by hand, record packaging straight from the batch page. You can mix the two: can on the line, keg the rest by hand, then finish the batch.</p>
+      </details>
+      <details>
+        <summary>Does Brewie file my duty return?</summary>
+        <p>No. It gives you the volumes you need for the return (litres, litres of pure alcohol and US barrels removed, by month and by beer) and exports them to CSV.</p>
+      </details>
+      <details>
+        <summary>Can my whole team use it?</summary>
+        <p>Yes. Add people with an admin or staff role. Each person can arrange their own dashboard, and their layout follows them to any device.</p>
+      </details>
+      <details>
+        <summary>Which currency does it use?</summary>
+        <p>Yours. Set the currency in Settings and every amount in the app changes with it, including invoices.</p>
+      </details>
+      <details>
+        <summary>Where does my data live?</summary>
+        <p>Each brewery on hosted Brewie gets its own address, like <em>yourbrewery.brewie.app</em>, and its own separate database. Backups are encrypted and stored off the server every night.</p>
+      </details>
+      <details>
+        <summary>What happens when I request early access?</summary>
+        <p>Tell us a little about your brewery. We'll be in touch to set up your account and help you get your tanks, ingredients and recipes in.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+{{ cta_band('final') }}
+{% endblock %}

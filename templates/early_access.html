@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Request early access to Brewie{% endblock %}
+{% block description %}Tell us about your brewery and we'll be in touch to get you set up on Brewie.{% endblock %}
+{% block body_class %}page-form{% endblock %}
+
+{% macro field_error(name) -%}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ icon('circle-alert', 'icon icon-xs') }} {{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro invalid(name) -%}
+  {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<section class="section form-section">
+  <div class="container form-layout">
+    <div class="form-intro">
+      <p class="eyebrow">Early access</p>
+      <h1 class="page-title">Run your next brew in Brewie.</h1>
+      <p class="hero-lede">We're bringing breweries onto hosted Brewie a few at a time. Tell us about yours and we'll be in touch.</p>
+
+      <h2 class="intro-subtitle">What happens next</h2>
+      <ol class="next-steps">
+        <li><strong>Tell us about your brewery.</strong> Two minutes, and only the first three fields are required.</li>
+        <li><strong>We get in touch.</strong> We'll talk through how you brew, package and sell today.</li>
+        <li><strong>Your brewery goes live.</strong> At its own address, with your tanks, ingredients and recipes in.</li>
+      </ol>
+
+      <ul class="intro-points">
+        <li>{{ icon('shield-check', 'icon icon-sm') }} Your own separate database, backed up off the server nightly</li>
+        <li>{{ icon('clipboard-paste', 'icon icon-sm') }} Bring recipes from spreadsheets, BeerSmith or Brewfather</li>
+        <li>{{ icon('users', 'icon icon-sm') }} Add your whole team with admin and staff roles</li>
+      </ul>
+    </div>
+
+    <div class="card form-card">
+      {% if errors %}
+      <div class="form-alert" role="alert">
+        {{ icon('circle-alert', 'icon icon-sm') }}
+        <span>Please check the {{ 'field' if errors|length == 1 else 'fields' }} marked below.</span>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('early_access') }}" novalidate data-lead-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="source" value="{{ values.source or '' }}">
+        <div class="hp" aria-hidden="true">
+          <label for="company_website">Leave this empty</label>
+          <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="name">Your name <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" type="text" id="name" name="name" value="{{ values.name or '' }}" autocomplete="name" required maxlength="120" {{ invalid('name') }}>
+            {{ field_error('name') }}
+          </div>
+          <div class="field">
+            <label for="email">Work email <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" type="email" id="email" name="email" value="{{ values.email or '' }}" autocomplete="email" required maxlength="200" {{ invalid('email') }}>
+            {{ field_error('email') }}
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="brewery">Brewery name <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="text" id="brewery" name="brewery" value="{{ values.brewery or '' }}" autocomplete="organization" required maxlength="160" {{ invalid('brewery') }}>
+          {{ field_error('brewery') }}
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="role">Your role</label>
+            <select class="input" id="role" name="role">
+              <option value="">Choose…</option>
+              {% for value, label in roles %}<option value="{{ value }}" {% if values.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="fermenters">How many fermenters?</label>
+            <select class="input" id="fermenters" name="fermenters">
+              <option value="">Choose…</option>
+              {% for value, label in fermenters %}<option value="{{ value }}" {% if values.fermenters == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>What do you package into?</legend>
+          <div class="check-pills">
+            {% for value, label in packaging %}
+            <label class="check-pill">
+              <input type="checkbox" name="packaging" value="{{ value }}" {% if value in values.packaging %}checked{% endif %}>
+              <span>{{ icon('check', 'icon icon-xs') }} {{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="current_tool">What do you use to run the brewery today?</label>
+          <select class="input" id="current_tool" name="current_tool">
+            <option value="">Choose…</option>
+            {% for value, label in current_tools %}<option value="{{ value }}" {% if values.current_tool == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="message">Anything we should know? <span class="optional">Optional</span></label>
+          <textarea class="input" id="message" name="message" rows="4" maxlength="2000" placeholder="e.g. We can on a mobile canner once a month and sell mostly to pubs.">{{ values.message or '' }}</textarea>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="submit" data-submit>Request early access {{ icon('arrow-right', 'icon icon-sm') }}</button>
+        <p class="form-fineprint">We'll only use your details to talk to you about Brewie.</p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

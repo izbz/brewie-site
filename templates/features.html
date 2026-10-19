@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% from "_macros.html" import screenshot, cta_band with context %}
+
+{% block title %}Features: everything Brewie does{% endblock %}
+{% block description %}Every part of Brewie: dashboard, tank schedule, batches, packaging runs, tanks, recipes, ingredients, products and formats, customers, orders and invoices, reports and duty, team roles and keyboard shortcuts.{% endblock %}
+
+{% set groups = [
+  {
+    'id': 'overview', 'name': 'Overview',
+    'items': [
+      {'icon': 'layout-dashboard', 'title': 'Dashboard',
+       'lede': 'How the brewery is doing today, and what needs doing next.',
+       'points': [
+         'Revenue for the last 30 days, money owed and how much is overdue',
+         'Open orders, kegs out, active batches, tank use and packaged stock',
+         'Needs attention: late batches, missed brew days, brews with no tank, tanks to clean, overdue invoices',
+         'Packaging alerts for runs due today, overdue runs and runs that can\'t go ahead',
+         'Customize: drag, hide and resize sections, saved to your account',
+       ]},
+      {'icon': 'chart-column', 'title': 'Reports',
+       'lede': 'Sales, production and the figures for your duty return.',
+       'points': [
+         'Revenue by month, litres brewed vs sold, top products and customers',
+         'Duty removals in litres, litres of pure alcohol and US barrels, by month and by beer',
+         '3 months, 12 months, year to date or a custom range',
+         'Export any table to CSV',
+       ]},
+    ]
+  },
+  {
+    'id': 'production', 'name': 'Production',
+    'items': [
+      {'icon': 'calendar-range', 'title': 'Schedule',
+       'lede': 'A timeline of every tank over 4, 8 or 12 weeks.',
+       'points': [
+         'Drag a planned brew to another day or tank, or move it with the arrow keys',
+         'Red outlines for double-bookings, stripes for batches past their expected finish',
+         'Packaging runs shown on lanes under the tanks',
+       ]},
+      {'icon': 'flask-conical', 'title': 'Batches',
+       'lede': 'Planned, brewing, fermenting, conditioning, packaging, completed.',
+       'points': [
+         'Book a tank when you plan, and see which tanks are free',
+         'Brew day deducts the scaled recipe from stock',
+         'Log gravity, temperature and pH with a chart, live ABV and apparent attenuation',
+         'Packaging adds products to stock and marks the tank for cleaning',
+       ]},
+      {'icon': 'factory', 'title': 'Packaging runs',
+       'lede': 'Schedule canning lines, bottlers, keg fillers and mobile canners.',
+       'points': [
+         'Each line has a speed, set-up and CIP time, and hours per day',
+         'Run length worked out from the line speed',
+         'Checks the beer is ready, there\'s enough left, the line is free, and materials are in stock after earlier runs',
+         'A week board to drag runs between days and lines',
+         'Record the run: units into stock, materials out, spoilage, and QC for dissolved O₂, CO₂ and seams',
+       ]},
+      {'icon': 'container', 'title': 'Tanks',
+       'lede': 'A live view of the cellar.',
+       'points': [
+         'What\'s in each tank, the stage, day count and how full it is',
+         'Tanks needing cleaning show CIP until you mark them clean',
+         'Fermenters, brites, conditioning tanks, kettles and mash tuns',
+       ]},
+      {'icon': 'book-open', 'title': 'Recipes',
+       'lede': 'Your beer library, with costs that stay current.',
+       'points': [
+         'OG, FG, ABV, IBU, colour, batch size, days in tank and process notes',
+         'Paste a list from a spreadsheet or brewing software; units are converted',
+         'Grist share for malts, g/L for hops, cost per batch and per litre',
+         'Scale to a new batch size, duplicate for variants, archive old beers',
+       ]},
+    ]
+  },
+  {
+    'id': 'stock', 'name': 'Stock',
+    'items': [
+      {'icon': 'boxes', 'title': 'Ingredients',
+       'lede': 'Malt, hops, yeast, adjuncts, chemicals and packaging.',
+       'points': [
+         'Stock on hand with level bars, cost and the value of what you hold',
+         'Reorder flags here and on the dashboard',
+         'Receive delivery and stock take for many items at once',
+         'Full history for every item: date, reason, linked batch or order, and who',
+       ]},
+      {'icon': 'shopping-cart', 'title': 'Products & formats',
+       'lede': 'A product is a beer in a format: a 30 L keg, a case of 24 cans.',
+       'points': [
+         'Add one beer in several formats at once, with names and SKUs filled in',
+         'Your own formats: size, units per case, returnable or not',
+         'Packaging materials per format (cans, ends, trays) for planning runs',
+         'Litres per unit drive stock volume, sales volume and duty figures',
+       ]},
+    ]
+  },
+  {
+    'id': 'sales', 'name': 'Sales',
+    'items': [
+      {'icon': 'receipt', 'title': 'Orders & invoices',
+       'lede': 'Draft, confirmed, dispatched, delivered, paid.',
+       'points': [
+         'Keyboard-fast order entry; prices fill in from the product',
+         'Confirming allocates stock; cancelling puts it back',
+         'Delivery raises the invoice with a due date from payment terms',
+         'Print invoices, or delivery notes with no prices and a signature line',
+       ]},
+      {'icon': 'users', 'title': 'Customers',
+       'lede': 'Pubs, restaurants, shops, distributors, direct and taproom.',
+       'points': [
+         'Lifetime sales, balance due and how much is overdue',
+         'Kegs out and keg history, with collections recorded',
+         'Payment terms per customer, or the brewery default',
+       ]},
+    ]
+  },
+  {
+    'id': 'everywhere', 'name': 'Team & everyday use',
+    'items': [
+      {'icon': 'user-round-plus', 'title': 'Settings & team',
+       'lede': 'Your brewery\'s details and the people who use Brewie.',
+       'points': [
+         'Brewery name, address, contact and tax number on invoices',
+         'Any currency, default payment terms and an invoice footer',
+         'Admin and staff roles; Brewie won\'t let you remove the last admin',
+       ]},
+      {'icon': 'keyboard', 'title': 'Search & shortcuts',
+       'lede': 'Everything works without a mouse.',
+       'points': [
+         '⌘K or Ctrl+K to jump to any batch, order, customer, product or recipe',
+         'G then a letter to change page, N for new, / to search a list',
+         'Forms save with Enter and ask before discarding changes',
+       ]},
+    ]
+  },
+] %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container narrow center">
+    <p class="eyebrow">Features</p>
+    <h1 class="page-title">Everything a small brewery runs on.</h1>
+    <p class="hero-lede">Production, stock and sales share one set of records, so a brew day, a packaging run or a dispatched order updates everything it touches.</p>
+    <nav class="chip-nav" aria-label="Feature groups">
+      {% for group in groups %}<a href="#{{ group.id }}">{{ group.name }}</a>{% endfor %}
+    </nav>
+  </div>
+</section>
+
+{% for group in groups %}
+<section class="section feature-group{% if loop.index is even %} section-tint{% endif %}" id="{{ group.id }}" aria-labelledby="{{ group.id }}-title">
+  <div class="container">
+    <h2 class="group-title" id="{{ group.id }}-title">{{ group.name }}</h2>
+    <ul class="detail-grid">
+      {% for item in group['items'] %}
+      <li class="card detail-card">
+        <div class="detail-head">
+          <span class="card-icon">{{ icon(item.icon) }}</span>
+          <div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.lede }}</p>
+          </div>
+        </div>
+        <ul class="checks">
+          {% for point in item.points %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if group.id == 'production' %}
+    <div class="group-shot">
+      {{ screenshot('packaging-record.png', 'Recording a canning run: units filled, packaging materials used with spoilage, and quality checks', 1152, 821, frame='panel') }}
+      <p class="muted center">Recording a packaging run: units filled, materials used with spoilage, and QC checks.</p>
+    </div>
+    {% elif group.id == 'sales' %}
+    <div class="group-shot">
+      {{ screenshot('customer.png', 'A customer account with lifetime sales, balance due, overdue amount, kegs out and order history', 1920, 1230, url='copperhill.brewie.app') }}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+
+{{ cta_band('features') }}
+{% endblock %}
